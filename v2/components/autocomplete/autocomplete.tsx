@@ -215,11 +215,14 @@ export const RenderAutocomplete = (
 
     React.useEffect(() => {
         checkDirection();
+        // Remove with the same capture flag the listener was added with: a mismatch removes nothing, and the
+        // leaked listener keeps this component (and whatever page it was on) alive for the rest of the session.
+        // 'resize' fires on window, not document.
         document.addEventListener('scroll', checkDirection, true);
-        document.addEventListener('resize', checkDirection, true);
+        window.addEventListener('resize', checkDirection);
         return () => {
-            document.removeEventListener('scroll', checkDirection);
-            document.removeEventListener('resize', checkDirection);
+            document.removeEventListener('scroll', checkDirection, true);
+            window.removeEventListener('resize', checkDirection);
         };
     }, []);
 
