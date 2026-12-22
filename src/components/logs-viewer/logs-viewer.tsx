@@ -2,6 +2,7 @@ import * as React from 'react';
 import { Observable, Subscription } from 'rxjs';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
+import { WebLinksAddon } from 'xterm-addon-web-links';
 
 require('./logs-viewer.scss');
 
@@ -46,6 +47,7 @@ export class LogsViewer extends React.Component<LogsViewerProps> {
             },
         });
         this.terminal.loadAddon(this.fitAddon);
+        this.terminal.loadAddon(new WebLinksAddon());
         this.terminal.open(container);
         this.fitAddon.fit();
         // handle Ctrl+C for copying logs

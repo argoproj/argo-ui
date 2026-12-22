@@ -58,6 +58,9 @@ importers:
       xterm-addon-fit:
         specifier: ^0.5.0
         version: 0.5.0(xterm@4.19.0)
+      xterm-addon-web-links:
+        specifier: ^0.6.0
+        version: 0.6.0(xterm@4.19.0)
     devDependencies:
       '@babel/core':
         specifier: ^7.21.3
@@ -4857,6 +4860,12 @@ packages:
   xterm-addon-fit@0.5.0:
     resolution: {integrity: sha512-DsS9fqhXHacEmsPxBJZvfj2la30Iz9xk+UKjhQgnYNkrUIN5CYLbw7WEfz117c7+S86S/tpHPfvNxJsF5/G8wQ==}
     deprecated: This package is now deprecated. Move to @xterm/addon-fit instead.
+    peerDependencies:
+      xterm: ^4.0.0
+
+  xterm-addon-web-links@0.6.0:
+    resolution: {integrity: sha512-H6XzjWWZu8FBo+fnYpxdPk9w5M6drbsvwPEJZGRS38MihiQaVFpKlCMKdfRgDbKGE530tw1yH54rhpZfHgt2/A==}
+    deprecated: This package is now deprecated. Move to @xterm/addon-web-links instead.
     peerDependencies:
       xterm: ^4.0.0
 
@@ -10515,6 +10524,10 @@ snapshots:
   xtend@4.0.2: {}
 
   xterm-addon-fit@0.5.0(xterm@4.19.0):
+    dependencies:
+      xterm: 4.19.0
+
+  xterm-addon-web-links@0.6.0(xterm@4.19.0):
     dependencies:
       xterm: 4.19.0
 
