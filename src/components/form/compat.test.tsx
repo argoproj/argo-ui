@@ -330,3 +330,46 @@ describe('touched state', () => {
         expect(onSubmit).toHaveBeenCalledWith(expect.objectContaining({id: 42}), null, expect.any(Object));
     });
 });
+
+describe('in-place values mutations', () => {
+    function renderSourceTypeForm() {
+        let capturedApi!: FormApi;
+        render(
+            <Form defaultValues={{sourceType: 'git'}} getApi={(api) => { capturedApi = api; }}>
+                {(api) => <span data-testid='source-type'>{api.values.sourceType}</span>}
+            </Form>
+        );
+        return {getApi: () => capturedApi};
+    }
+
+    test('27: setAllValues re-renders when passed the current mutated values reference', () => {
+        const {getApi} = renderSourceTypeForm();
+        act(() => {
+            const values = getApi().getFormState().values;
+            values.sourceType = 'helm';
+            getApi().setAllValues(values);
+        });
+        expect(screen.getByTestId('source-type')).toHaveTextContent('helm');
+        expect(getApi().values.sourceType).toBe('helm');
+    });
+
+    test('28: assigning api.values with the current mutated reference re-renders', () => {
+        const {getApi} = renderSourceTypeForm();
+        act(() => {
+            const values = getApi().getFormState().values;
+            values.sourceType = 'helm';
+            getApi().values = values;
+        });
+        expect(screen.getByTestId('source-type')).toHaveTextContent('helm');
+    });
+
+    test('29: setFormState re-renders when values reuse the current mutated reference', () => {
+        const {getApi} = renderSourceTypeForm();
+        act(() => {
+            const values = getApi().getFormState().values;
+            values.sourceType = 'helm';
+            getApi().setFormState({values});
+        });
+        expect(screen.getByTestId('source-type')).toHaveTextContent('helm');
+    });
+});

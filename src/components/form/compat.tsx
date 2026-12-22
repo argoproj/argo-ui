@@ -313,13 +313,12 @@ export function Form(props: FormProps) {
     // scheduling React state, so callers that read `api.values` immediately after
     // `api.setValue(...)` within the same event handler see the new value. This
     // matches the original react-form, which used a synchronous reducer.
-    const setAllValues = React.useCallback((nextValues: FormValues) => {
-        valuesRef.current = nextValues;
-        setValues(nextValues);
-    }, []);
-    const setValuesProp = React.useCallback((nextValues: FormValues) => {
-        valuesRef.current = nextValues;
-        setValues(nextValues);
+    // Callers may also mutate the current values object in place and pass the same
+    // reference back, so clone it to avoid React bailing out on Object.is.
+    const setValuesState = React.useCallback((nextValues: FormValues) => {
+        const next = nextValues === valuesRef.current ? {...nextValues} : nextValues;
+        valuesRef.current = next;
+        setValues(next);
     }, []);
     const setTouchedProp = React.useCallback((nextTouched: Record<string, any>) => {
         touchedRef.current = nextTouched;
@@ -336,8 +335,7 @@ export function Form(props: FormProps) {
     const getFormState = React.useCallback((): FormState => ({values: valuesRef.current, touched: touchedRef.current, errors: errorsRef.current}), []);
     const setFormState = React.useCallback((state: Partial<FormState>) => {
         if (state.values !== undefined) {
-            valuesRef.current = state.values;
-            setValues(state.values);
+            setValuesState(state.values);
         }
         if (state.touched !== undefined) {
             touchedRef.current = state.touched;
@@ -347,7 +345,7 @@ export function Form(props: FormProps) {
             errorsRef.current = state.errors;
             setErrors(state.errors);
         }
-    }, []);
+    }, [setValuesState]);
     const setValueField = React.useCallback((field: Path, value: any) => {
         valuesRef.current = deepSet(valuesRef.current, field, value);
         touchedRef.current = deepSet(touchedRef.current, field, true);
@@ -374,7 +372,7 @@ export function Form(props: FormProps) {
             return valuesRef.current;
         },
         set values(nextValues: FormValues) {
-            setValuesProp(nextValues);
+            setValuesState(nextValues);
         },
         get touched() {
             return touchedRef.current;
@@ -392,11 +390,11 @@ export function Form(props: FormProps) {
         setError,
         getFormState,
         setFormState,
-        setAllValues,
+        setAllValues: setValuesState,
         setValue: setValueField,
         setTouched: setTouchedField,
         resetAll,
-    }), [submitForm, setError, getFormState, setFormState, setAllValues, setValueField, setTouchedField, resetAll, setValuesProp, setTouchedProp, setErrorsProp]);
+    }), [submitForm, setError, getFormState, setFormState, setValuesState, setValueField, setTouchedField, resetAll, setTouchedProp, setErrorsProp]);
 
     React.useLayoutEffect(() => {
         proxiedApiRef.current = proxiedApi;
@@ -438,7 +436,7 @@ export function Form(props: FormProps) {
             return values;
         },
         set values(nextValues: FormValues) {
-            setValuesProp(nextValues);
+            setValuesState(nextValues);
         },
         get touched() {
             return touched;
@@ -456,7 +454,7 @@ export function Form(props: FormProps) {
         setError,
         getFormState,
         setFormState,
-        setAllValues,
+        setAllValues: setValuesState,
         setValue: setValueField,
         setTouched: setTouchedField,
         resetAll,
