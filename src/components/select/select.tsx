@@ -33,6 +33,35 @@ function normalizeOptions(options: Array<SelectOption | string>) {
     return options.map((item) => typeof item === 'string' ? ({ value: item, title: item }) : item);
 }
 
+/**
+ * Decides whether the options list should open above the select instead of below it.
+ *
+ * The position is read with getBoundingClientRect so CSS transforms (e.g. the popup's `translateY(-50%)`)
+ * and scrolled containers are taken into account. The list opens upwards only when it does not fit below
+ * and does fit above inside every clipping ancestor: content pushed above the top edge of a scroll container
+ * cannot be scrolled into view, so the first options (and the search box) would be unreachable.
+ */
+export function shouldOpenToTop(el: HTMLElement, optionsHeight: number): boolean {
+    const rect = el.getBoundingClientRect();
+    let visibleTop = 0;
+    let visibleBottom = window.innerHeight;
+    for (let parent = el.parentElement; parent && parent !== document.body && parent !== document.documentElement; parent = parent.parentElement) {
+        const overflowY = window.getComputedStyle(parent).overflowY;
+        if (overflowY === 'visible') {
+            continue;
+        }
+        const parentRect = parent.getBoundingClientRect();
+        visibleTop = Math.max(visibleTop, parentRect.top);
+        // content below a scroll container can still be scrolled to; only non-scrollable ancestors cut it off
+        if (overflowY === 'hidden' || overflowY === 'clip') {
+            visibleBottom = Math.min(visibleBottom, parentRect.bottom);
+        }
+    }
+    const fitsBelow = rect.top + optionsHeight <= visibleBottom;
+    const fitsAbove = rect.bottom - optionsHeight >= visibleTop;
+    return !fitsBelow && fitsAbove;
+}
+
 export class Select extends React.Component<SelectProps, State> {
 
     public static getDerivedStateFromProps(nextProps: SelectProps, prevState: State): Partial<State> | null {
@@ -121,16 +150,9 @@ export class Select extends React.Component<SelectProps, State> {
 
     private openDropdown() {
         if (this.el && this.searchEl) {
-            let offsetParent = this.el.offsetParent as HTMLElement;
-            let top = this.el.offsetTop;
-            const scrollWindowTop = window.pageYOffset || document.documentElement.scrollTop;
-
-            for (; offsetParent !== null; offsetParent = offsetParent.offsetParent as HTMLElement) {
-                top += offsetParent.offsetTop;
-            }
-
+            const optionsHeight = (this.el.querySelector('.select__options') as HTMLElement).offsetHeight;
             this.setState({
-                toTop: (this.el.querySelector('.select__options') as HTMLElement).offsetHeight + top - scrollWindowTop > window.innerHeight,
+                toTop: shouldOpenToTop(this.el, optionsHeight),
                 opened: true,
             });
 
