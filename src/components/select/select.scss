@@ -44,7 +44,8 @@
         max-height: 320px;
         background-color: $white-color;
         box-shadow: 0 0 4px rgba(#000, .2);
-        transition: opacity .2s, transform .2s, visibility .2s;
+        // visibility is not animated when opening, so that the search input can be focused right away
+        transition: opacity .2s, transform .2s;
     
         &.to-top {
             top: auto;
@@ -85,6 +86,10 @@
     
         &.selected {
             background-color: $argo-color-gray-2;
+        }
+
+        &.highlighted {
+            box-shadow: inset 3px 0 0 $argo-color-teal-5;
         }
     }
     

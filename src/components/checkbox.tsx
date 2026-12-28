@@ -5,9 +5,10 @@ export const Checkbox = (props: {
         checked?: boolean,
         onChange?: (val: boolean) => any,
         id?: string,
+        tabIndex?: number,
     }) => (
     <span className='argo-checkbox'>
-        <input id={props.id} type='checkbox' disabled={props.disabled} checked={props.checked} onChange={() => props.onChange && props.onChange(!props.checked)}/>
+        <input id={props.id} tabIndex={props.tabIndex} type='checkbox' disabled={props.disabled} checked={props.checked} onChange={() => props.onChange && props.onChange(!props.checked)}/>
         <span><i className='fa fa-check'/></span>
     </span>
 );
